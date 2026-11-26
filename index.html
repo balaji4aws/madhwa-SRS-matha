@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beegamudre Family Tree — Sri Raghavendra Swami's lineage</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --ink:#23201b; --muted:#6b645a; --line:#cfc7b8;
+    --card:#fffdf8; --blood:#2e7d5b; --bloodbg:#e7f3ec;
+    --seat:#b5842b; --seatbg:#fbf1dc;
+    --spouse:#8a6d9e; --spousebg:#f0eaf4;
+    --other:#9a4b3b; --otherbg:#f6e7e3;
+    --huli:#3a6ea5; --hulibg:#e6eef6;
+    --gap:#9a948a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 "Iowan Old Style","Palatino Linotype",Georgia,serif;}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 80px;}
+  h1{font-size:25px;margin:0 0 4px;}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;margin:0 0 18px;}
+  .panel h2{font-size:15px;margin:0 0 8px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;}
+  .legend span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.15);display:inline-block;}
+  .controls{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+  button.ctl{font:inherit;font-size:13px;background:var(--card);border:1px solid var(--line);
+    border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--ink);}
+  button.ctl:hover{background:#efe9dc}
+  .hint{font-size:12.5px;color:var(--muted);align-self:center}
+
+  /* tree */
+  ul.tree{list-style:none;margin:0;padding:0;}
+  ul.tree ul{list-style:none;margin:0;padding-left:26px;position:relative;}
+  ul.tree ul::before{content:"";position:absolute;left:10px;top:0;bottom:14px;border-left:1.5px solid var(--line);}
+  li.node{position:relative;margin:7px 0;}
+  li.node ul li::before{content:"";position:absolute;left:-16px;top:20px;width:14px;border-top:1.5px solid var(--line);}
+  li.node.collapsed > ul{display:none;}
+
+  .hdr{display:flex;align-items:flex-start;gap:6px;}
+  .toggle{flex:0 0 auto;width:18px;height:18px;margin-top:6px;border:1.5px solid var(--line);
+    border-radius:4px;background:var(--card);color:var(--muted);
+    font:700 13px/15px ui-monospace,Menlo,monospace;text-align:center;cursor:pointer;
+    user-select:none;z-index:1;}
+  .toggle:hover{background:#efe9dc;color:var(--ink);}
+  .toggle.leaf{visibility:hidden;cursor:default;}
+
+  .card{display:inline-flex;flex-direction:column;background:var(--card);
+    border:1px solid var(--line);border-left:5px solid var(--blood);
+    border-radius:9px;padding:8px 12px;cursor:pointer;min-width:260px;max-width:620px;
+    transition:box-shadow .12s;}
+  .card:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .card.blood{border-left-color:var(--blood)}
+  .card.spouse{border-left-color:var(--spouse);background:var(--spousebg)}
+  .card.other{border-left-color:var(--other);background:var(--otherbg)}
+  .card.huli{border-left-color:var(--huli);background:var(--hulibg)}
+  .card.gap{border-left-color:var(--gap);background:transparent;border-style:dashed;cursor:default;color:var(--muted);font-style:italic}
+  .row1{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .nm{font-weight:700;font-size:16px;}
+  .mukhya{color:var(--blood);font-weight:700;}
+  .card.other .mukhya{color:var(--other)} .card.huli .mukhya{color:var(--huli)}
+  .seatbadge{font-size:11.5px;background:var(--seatbg);color:var(--seat);border:1px solid #e3cd9b;
+    border-radius:20px;padding:1px 9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;}
+  .pno{font-size:12px;font-weight:800;background:#2e2a24;color:#f6f4ef;border-radius:20px;
+    padding:1px 9px;letter-spacing:.02em;white-space:nowrap;}
+  .rel{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .caret{font-size:11px;color:var(--muted);margin-left:auto;}
+  .detail{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);
+    font-size:13.5px;max-width:580px;}
+  li.node.open > .hdr > .card .detail{display:block}
+  li.node.open > .hdr > .card .caret{transform:rotate(90deg)}
+  .detail ul{list-style:disc;padding-left:18px;margin:6px 0;position:static}
+  .detail ul::before{display:none}
+  .detail li{margin:3px 0}
+  .detail li::before{display:none !important}
+  .warn{color:var(--other);font-style:italic}
+  .src{color:var(--muted);font-size:11.5px;margin-top:6px}
+  .aux{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.aux{grid-template-columns:1fr}}
+  .mini{margin:4px 0}
+  .foot{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .vnote{font-size:13.5px}
+  .vnote b{color:var(--ink)}
+  code{background:#efe9dc;padding:0 4px;border-radius:4px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Beegamudre Family</h1>
+  <p class="sub">Gouthama gothra &middot; the poorvashrama (householder) family of Sri Raghavendra Swami &middot;
+     source: <i>Gurucharithe — History of the Vedantic Throne founded by Jagadguru Sri Madhwacharya</i>.
+     Tap any card to expand. Family details are from the book; the <b>#</b> on a seat-holder is its position in the official
+     <b>Guru Parampara</b> (per <a href="https://srsmatha.org/mathaguruparampare.php">srsmatha.org</a>).</p>
+
+  <div class="panel">
+    <h2>How to read this</h2>
+    <div style="font-size:13.5px">
+      The family descends from <b>Veena Krishna Bhatta</b> down to <b>Thimmanna Bhatta</b>, whose three
+      children split into two lines that both later held the Mantralaya seat:
+      <b>(A)</b> the <b>elder-brother branch</b> of Gururajacharya, and
+      <b>(B)</b> Sri Raghavendra's <b>own householder line</b> through his son Lakshminarayana.
+      Nearly every Mantralaya pontiff after Raghavendra came from this one family; a few came from
+      <b>other gothras</b> (shown at the bottom), and the <b>Huli family</b> (Harithasa gothra) married into
+      it three times. Green = Beegamudre blood; purple = a spouse / married-in; blue = Huli family;
+      red = pontiff from a different gothra; dashed grey = a generation the book does not name.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Legend</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--bloodbg);border-color:var(--blood)"></i> Beegamudre bloodline (Gouthama gothra)</span>
+      <span><i class="dot" style="background:var(--spousebg);border-color:var(--spouse)"></i> Spouse / married-in</span>
+      <span><i class="dot" style="background:var(--hulibg);border-color:var(--huli)"></i> Huli family (Harithasa gothra, allied by marriage)</span>
+      <span><i class="dot" style="background:var(--otherbg);border-color:var(--other)"></i> Pontiff from another gothra</span>
+      <span><i class="dot" style="background:transparent;border-color:var(--gap);border-style:dashed"></i> Un-named generation(s) in the text</span>
+      <span><i class="dot seatbadge" style="padding:0;width:13px;height:13px"></i> &nbsp;Held the Mantralaya seat (dates on the badge)</span>
+      <span><i class="dot pno" style="padding:0;width:13px;height:13px"></i> &nbsp;#N = place in the Guru Parampara (Hamsa 1 &middot; Madhwacharya 16 &middot; Raghavendra 32)</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctl" id="expandAll">Expand all levels</button>
+    <button class="ctl" id="collapseAll">Collapse all levels</button>
+    <span class="hint">Use the <b>+ / −</b> box on the left of a card to open or close that branch · click a card for details.</span>
+  </div>
+
+  <ul class="tree" id="tree"></ul>
+
+  <div class="aux">
+    <div class="panel">
+      <h2>Allied family — Huli (Harithasa gothra)</h2>
+      <div style="font-size:13.5px">
+        Hereditary scholars of the Mutt who taught the pontiffs and married into the Beegamudre family
+        <b>three times</b> — this is the main "everyone-is-connected" thread.
+      </div>
+      <ul class="tree" id="huli"></ul>
+    </div>
+    <div class="panel">
+      <h2>Pontiffs adopted into the seat from outside the family</h2>
+      <div style="font-size:13.5px">Not Beegamudre blood — disciples the sitting pontiff chose as successor.</div>
+      <ul class="tree" id="others"></ul>
+    </div>
+  </div>
+
+  <div class="panel vnote">
+    <h2>Validation notes (what is certain vs. inferred)</h2>
+    <ul style="margin:6px 0 0">
+      <li><b>Certain &amp; quoted:</b> Veena Krishna Bhatta &rarr; Kanakachala &rarr; Thimmanna Bhatta (m. Gopamma) &rarr; Venkamma, Gururaja, Venkatanatha (Raghavendra, m. Saraswathi, son Lakshminarayana). Every parent/child and brother link shown in solid cards is stated verbatim in the book.</li>
+      <li><b>Inferred, light:</b> the daughter married to Lakshminarasimhacharya is named earlier as "Venkamma" (she is the only daughter the book names), so I joined those two facts.</li>
+      <li><b>Not named in the text (marked dashed):</b> the father of Yogeendra &amp; Sooreendra is only "a son of Gururaja"; the generations between Dheerendra and Sujnanendra are only "his great-grandson's son."</li>
+      <li><b>Gothra not stated:</b> Subodhendra is called only "a renowned disciple of the Mutt" — I did not assume he was family.</li>
+      <li><b>Name collisions handled:</b> several men share names across generations (two Gururajacharyas, several Lakshminarayanacharyas / Purushottamacharyas / Jayaramacharyas / Venkataraghavendracharyas). Each card's "relation" line disambiguates which one it is.</li>
+      <li><b>Parampara numbers (added from srsmatha.org):</b> Sri Hamsa is #1, Madhwacharya #16, Raghavendra #32; the modern pontiffs run to Suyatheendra #54. This <i>confirms</i> the book's statement that Suyameendra was "the 36th peethadhipathi" (#51 − 15 = 36th from Madhwacharya). <b>Suvidyendra is absent</b> from the official list — he relinquished the seat in 2004 — so he carries no number here. The current head, <b>Sri Subudhendra Teertharu (#55)</b>, succeeds Suyatheendra and is beyond the book's cut-off, so no family link is shown for him.</li>
+    </ul>
+  </div>
+
+  <p class="foot">Built from the English text of the PDF. Sanskrit/Kannada verses in the book are in a legacy font and were not machine-readable, so none are quoted here.</p>
+</div>
+
+<script>
+/* ---- data: nested Beegamudre tree ---- */
+const TREE = [{
+  nm:"Veena Krishna Bhatta", tag:"blood",
+  rel:"Head of the Beegamudre family (Gouthama gothra)",
+  bio:["Vedic scholar and a master of the veena — so famous for it that people called him 'Veena' Krishna Bhatta.",
+       "Emperor Krishnadevaraya of Vijayanagar became his student and learned the veena from him."],
+  src:"Raghavendra chapter, §2 Lineage of the Guru",
+  kids:[{
+    nm:"Kanakachala Bhatta", tag:"blood", rel:"Son of Veena Krishna Bhatta",
+    bio:["'A perfect son to his father.'"], src:"§2 Lineage",
+    kids:[{
+      nm:"Thimmanna Bhatta", tag:"blood", rel:"Son of Kanakachala Bhatta; father of Raghavendra",
+      bio:["Child prodigy; scholar and veena player (the family craft).",
+           "Lost royal patronage after the Rakkasa-Tangadi war and attached himself to the Mutt under Surendratheertha.",
+           "Married Gopamma; worshipped Venkateshwara at Tirupati for children; settled at Kaveripatna in the Tamil country.",
+           "Died (in illness, meditating on Hari) while his sons were still young."],
+      src:"§2 Lineage, §3 Birth and Childhood",
+      kids:[
+        {nm:"Gopamma", tag:"spouse", rel:"Wife of Thimmanna Bhatta; mother of Raghavendra",
+         bio:["Devout; it was her idea to go to Tirupati to pray for children.",
+              "Mother of Venkamma, Gururaja and Venkatanatha (Raghavendra)."], src:"§2–3"},
+
+        {nm:"Venkamma", tag:"blood", rel:"Daughter of Thimmanna & Gopamma (Raghavendra's elder sister)",
+         bio:["First child, born with Gururaja after the parents' first Tirupati pilgrimage.",
+              "Married Lakshminarasimhacharya (Kashyapa gothra) at age eight — he later taught her brothers.",
+              "(The book names only one daughter, so she is the 'daughter' given in marriage.)"],
+         src:"§2–3", note:"Name↔marriage joined by inference"},
+
+        {nm:"Lakshminarasimhacharya", tag:"spouse", rel:"Husband of Venkamma (Raghavendra's brother-in-law & teacher)",
+         bio:["A great scholar of Kashyapa gothra.",
+              "After Thimmanna Bhatta died, he raised the family and taught both Gururaja and Venkatanatha the Shastras."],
+         src:"§3 Birth and Childhood"},
+
+        /* ===== Branch A: Raghavendra's own line ===== */
+        {nm:"Venkatanatha (Venkanna / 'Mahabhashya Venkatabhatta')", tag:"blood",
+         mukhya:"Sri Raghavendra Swami", seat:"sanyasa 1621 · Brindavana at Mantralaya 1671",
+         rel:"Youngest child of Thimmanna & Gopamma",
+         bio:["Born at Kaveripatna; named for Lord Venkatesha who blessed the parents.",
+              "Lived in great poverty (compared to Kuchela); famed debater — titled 'Mahabhashya Venkatabhatta'.",
+              "Took sanyasa in 1621 at Tanjore under his guru Sudheendratheertha (Sudheendra was his monastic guru, not family).",
+              "Earlier incarnations per the book: Prahlada → Bahleeka → Vyasaraja → Raghavendra.",
+              "Entered the Brindavana alive at Manchale (Mantralaya) in 1671."],
+         src:"Part II, Raghavendra chapter",
+         kids:[
+           {nm:"Saraswathi (Saraswathamma)", tag:"spouse", rel:"Wife of Venkatanatha / Raghavendra",
+            bio:["Ideal, devoted wife through the years of poverty.",
+                 "When he took sanyasa she could not bear the separation and ended her life; the swamiji later gave her liberation."],
+            src:"§10–11"},
+           {nm:"Lakshminarayanacharya", tag:"blood", rel:"Son of Raghavendra & Saraswathi",
+            bio:["Carried on the householder line.",
+                 "A scholar himself — author of 'Rigartha Manjari', which his father later propagated.",
+                 "Through him descend Vadeendra and all the modern pontiffs — i.e. they are Raghavendra's own bloodline."],
+            src:"§5, Retrospect",
+            kids:[
+              {nm:"Purushottamacharya", tag:"blood", rel:"Son of Lakshminarayana (Raghavendra's grandson)",
+               bio:["Father of Vadeendratheertha and of Venugopalacharya."], src:"Vadeendra entry",
+               kids:[
+                 {nm:"Srinivasacharya", tag:"blood", mukhya:"Vadeendratheertha", seat:"1728–1750",
+                  rel:"Son of Purushottamacharya",
+                  bio:["Great scholar; wrote 'Gurugunastavana' (the Brindavan is said to have waved in approval).",
+                       "His Brindavan was placed right beside Sri Gururaja's at Mantralaya."],
+                  src:"Vadeendra entry",
+                  kids:[
+                    {nm:"Jayaramacharya ('Sreepadaputra')", tag:"blood", mukhya:"Dheerendratheertha", seat:"1785",
+                     rel:"Poorvashrama son of Vadeendra",
+                     bio:["Brilliant scholar who at first did not want sanyasa; backed Varadendra in the Pune debate.",
+                          "Took sanyasa before Vijayeendra's Brindavan at Kumbhakonam; Brindavan at Ritti."],
+                     src:"Dheerendra entry",
+                     kids:[
+                       {tag:"gap", nm:"Dheerendra's poorvashrama daughter → her son", 
+                        rel:"link to Sujanendra (one generation, daughter's side)",
+                        kids:[
+                          {nm:"Jayaramacharya (the younger)", tag:"blood", mukhya:"Sujanendratheertha", seat:"1807–1836",
+                           rel:"Dheerendra's daughter's son (grandson via daughter)",
+                           bio:["Renowned logician; wrote 'Soujanendriya Pakshatavacchedaka Vichara'.",
+                                "Studied Navya-Nyaya at Pune."], src:"Sujanendra entry"}
+                        ]},
+                       {tag:"gap", nm:"Dheerendra's great-grandson (names not given) → his son",
+                        rel:"link to Sujnanendra — intermediate generations not named in the text",
+                        kids:[
+                          {nm:"Raghavendracharya", tag:"blood", mukhya:"Sujnanendratheertha", seat:"1836–1861",
+                           rel:"Son of Dheerendra's great-grandson; brother-in-law of Sujanendra",
+                           bio:["Head for 25 years, mostly at Nanjangud; wrote 'Chandrikamandana'.",
+                                "His Aradhana falls right after Sri Gururaja's, by Gururaja's own instruction in a dream.",
+                                "Root of the whole modern Beegamudre line below."],
+                           src:"Sujnanendra entry",
+                           kids:[
+                             {nm:"Venkataramacharya", tag:"blood", mukhya:"Sugunendratheertha", seat:"1872–1884",
+                              rel:"Younger son of Sujnanendra",
+                              bio:["Fed the people from the Mutt's funds during the 'Dhatu–Eshwara' famine.",
+                                   "Once used his influence to save the Uttaradi Mutt from danger."],
+                              src:"Sugunendra entry"},
+                             {nm:"Rajagopalacharya", tag:"blood", rel:"Elder son of Sujnanendra",
+                              bio:["Had three sons: Venkataraghavendracharya, Gururajacharya, Srinivasacharya."],
+                              src:"Suprajnendra entry",
+                              kids:[
+                                {nm:"Gururajacharya (the younger)", tag:"blood", mukhya:"Suprajnendratheertha", seat:"1884–1903",
+                                 rel:"Middle son of Rajagopalacharya",
+                                 bio:["Honoured at the court of Chamaraja Wodeyar of Mysore; mostly at Nanjangud."],
+                                 src:"Suprajnendra entry"},
+                                {nm:"Srinivasacharya (son of Rajagopalacharya)", tag:"blood",
+                                 rel:"Third son of Rajagopalacharya (did not take the seat)",
+                                 bio:["Named only as one of the three brothers."], src:"Suprajnendra entry"},
+                                {nm:"Venkataraghavendracharya", tag:"blood",
+                                 rel:"Eldest son of Rajagopalacharya (Suprajnendra's elder brother)",
+                                 bio:["Had three sons — Venugopalacharya, Krishnacharya, Sujnanendracharya — all central to the modern line."],
+                                 src:"Sukrutheendra entry",
+                                 kids:[
+                                   {nm:"Venugopalacharya", tag:"blood", mukhya:"Sukrutheendratheertha", seat:"1903–1912",
+                                    rel:"Eldest son of Venkataraghavendracharya",
+                                    bio:["Great four-Shastra scholar; taught by Huli Hanumanthacharya.",
+                                         "Married Gangabai (of the Huli family).",
+                                         "Foretold his own end and named his brother Krishnacharya successor."],
+                                    src:"Sukrutheendra entry",
+                                    kids:[
+                                      {nm:"Gangabai", tag:"huli", rel:"Wife of Sukrutheendra (Huli family)",
+                                       bio:["Sister of Huli Hanumanthacharya; mother of Suyameendra."], src:"Suyameendra entry"},
+                                      {nm:"Srinivasamurthyacharya", tag:"blood", mukhya:"Suyameendratheertha", seat:"1933–1967",
+                                       rel:"Son of Sukrutheendra & Gangabai — the 36th peethadhipathi",
+                                       bio:["'Architect of Mantralaya' — built choultries, water, medical and feeding facilities.",
+                                            "Commissioned this very book (Gurucharithe) from Dr. Huli Vedavyasacharya.",
+                                            "Studied under his maternal uncle Huli Hanumanthacharya and cousin Huli Krishnacharya (Suvratheendra)."],
+                                       src:"Addendum — Suyameendra"}
+                                    ]},
+                                   {nm:"Krishnacharya", tag:"blood", mukhya:"Susheelendratheertha", seat:"1912–1926",
+                                    rel:"Younger brother of Sukrutheendra",
+                                    bio:["Started the yearly scholars' assembly 'Srimatsameera Samaya Samvardhini Sabha'.",
+                                         "Installed Sri Gururaja's Brindavan at Udupi facing Lord Krishna."],
+                                    src:"Susheelendra entry"},
+                                   {nm:"Sujnanendracharya (householder, youngest brother)", tag:"blood",
+                                    rel:"Youngest brother of Sukrutheendra & Susheelendra",
+                                    bio:["Married Lakshmibai (of the Huli family — sister of Suvratheendra).",
+                                         "Father of Sujayeendra and of Raja Rajagopalacharya.",
+                                         "NB: a householder — not the 1836 pontiff Sujnanendra*theertha*."],
+                                    src:"Sujayeendra & Sushameendra entries",
+                                    kids:[
+                                      {nm:"Lakshmibai", tag:"huli", rel:"Wife of Sujnanendracharya (Huli family)",
+                                       bio:["Sister of Suvratheendratheertha (Huli Krishnacharya)."], src:"Sujayeendra entry"},
+                                      {nm:"Venkataraghavendracharya (the younger)", tag:"blood", mukhya:"Sujayeendratheertha", seat:"1963–1986",
+                                       rel:"Son of Sujnanendracharya & Lakshmibai",
+                                       bio:["'Architect of Mantralaya' (also so called); settled the Mutt–Andhra government matter.",
+                                            "Gold-plated Sri Gururaja's Brindavan; started the 'Gurusarvabhouma' magazine."],
+                                       src:"Sujayeendra entry"},
+                                      {nm:"Raja Rajagopalacharya", tag:"blood", rel:"Elder son of Sujnanendracharya",
+                                       bio:["Married Padmavathibai (daughter of Suvratheendra); father of Sushameendra."],
+                                       src:"Sushameendra entry",
+                                       kids:[
+                                         {nm:"Padmavathibai", tag:"huli", rel:"Wife of Raja Rajagopalacharya (Huli family)",
+                                          bio:["Poorvashrama daughter of Suvratheendratheertha."], src:"Sushameendra entry"},
+                                         {nm:"Suprajnendracharya", tag:"blood", mukhya:"Sushameendratheertha", seat:"1985–",
+                                          rel:"Son of Raja Rajagopalacharya & Padmavathibai (nephew of Sujayeendra)",
+                                          bio:["Installed 80+ Mrithika Brindavans across the country; founded schools & Vidyapeethas.",
+                                               "Published 'Gurusarvabhouma' in six languages."],
+                                          src:"Present Head — Sushameendra"}
+                                       ]}
+                                    ]}
+                                 ]}
+                              ]}
+                           ]}
+                        ]}
+                     ]}
+                  ]},
+                 {nm:"Venugopalacharya (brother of Vadeendra)", tag:"blood",
+                  rel:"Poorvashrama younger brother of Vadeendra (son of Purushottamacharya)",
+                  bio:["Had three sons who all became pontiffs in a row: Vasudhendra, Varadendra, Bhuvanendra."],
+                  src:"Vasudhendra entry",
+                  kids:[
+                    {nm:"Purushothamacharya (eldest)", tag:"blood", mukhya:"Vasudhendratheertha", seat:"1750–1761",
+                     rel:"Eldest son of Venugopalacharya",
+                     bio:["Great ascetic; stayed mostly at Mantralaya teaching and discoursing."], src:"Vasudhendra entry"},
+                    {nm:"Balaramacharya", tag:"blood", mukhya:"Varadendratheertha", seat:"1761–1785",
+                     rel:"Middle son of Venugopalacharya",
+                     bio:["Famous debater (won the Pune debate vs Ramashastri); patron of Haridasa literature.",
+                          "Guru of the great Haridasa Jagannathadasa; blessed Praneshadasa."], src:"Varadendra entry"},
+                    {nm:"Lakshminarayanacharya (son of Venugopalacharya)", tag:"blood", mukhya:"Bhuvanendratheertha", seat:"1785–1799",
+                     rel:"Youngest son of Venugopalacharya",
+                     bio:["Introduced the Mutt seal with the verse 'Sri Ramo bhati...'; patronised by the Gadwal kings.",
+                          "Completed Acharya's Rig Bhashya."], src:"Bhuvanendra entry"}
+                  ]}
+               ]}
+            ]}
+         ]},
+
+        /* ===== Branch B: elder-brother line ===== */
+        {nm:"Gururajacharya (the elder)", tag:"blood",
+         rel:"Elder brother of Raghavendra (son of Thimmanna & Gopamma)",
+         bio:["Raised the family with his brother-in-law after their father died; the book calls him Raghavendra's 'poorvashrama elder brother'.",
+              "His grandsons and great-grandsons held the first Mantralaya seats."],
+         src:"§3; 'The Next Succession'",
+         kids:[
+           {nm:"Venkatanarayancharya", tag:"blood", rel:"Son of Gururaja (the elder)",
+            bio:["Father of Sumatheendra, Upendra and Garudavahana Lakshminarayanacharya."], src:"Sumatheendra / Upendra entries",
+            kids:[
+              {nm:"Mudduvenkatakrishnacharya", tag:"blood", mukhya:"Sumatheendratheertha", seat:"1692–1725",
+               rel:"Son of Venkatanarayancharya; grandson of Gururaja",
+               bio:["'Opened a golden chapter'; standardised the Mutt's rituals (wrote 'Mantrarathnakosha').",
+                    "Won the Srirangam conference under Queen Mangamma; the Mutt is still called 'Sumatheendra Mutt' in Tamil Nadu."],
+               src:"Sumatheendra entry"},
+              {nm:"Vijayeendracharya", tag:"blood", mukhya:"Upendratheertha", seat:"1725–1728",
+               rel:"Poorvashrama brother of Sumatheendra",
+               bio:["In the seat only three years; Brindavan at Srirangam."], src:"Upendra entry"},
+              {nm:"Garudavahana Lakshminarayanacharya", tag:"blood",
+               rel:"Younger brother of Sumatheendra & Upendra (did not take the seat)",
+               bio:["Composed 'Vibudhendravijaya'."], src:"Upendra entry footnote"}
+            ]},
+           {tag:"gap", nm:"Another son of Gururaja (not named in the text)",
+            rel:"father of Yogeendra & Sooreendra — the book only calls them 'grandsons of Gururaja'",
+            kids:[
+              {nm:"Venkannacharya", tag:"blood", mukhya:"Yogeendratheertha", seat:"1671–1688",
+               rel:"Grandson of Gururaja; first successor, chosen by Raghavendra himself",
+               bio:["Named by Sri Gururaja just before the Brindavana Pravesha; Venkannapant re-conveyed Mantralaya village to him.",
+                    "Brindavan at Srirangam."], src:"Yogeendra entry"},
+              {nm:"Vasudevacharya", tag:"blood", mukhya:"Sooreendratheertha", seat:"1688–1692",
+               rel:"Poorvashrama elder brother of Yogeendra",
+               bio:["Direct disciple of Sri Gururaja; in the seat four years; Brindavan at Madurai."], src:"Sooreendra entry"}
+            ]}
+         ]}
+      ]
+    }]
+  }]
+}];
+
+/* ---- Huli family (Harithasa gothra) ---- */
+const HULI=[{
+  nm:"Huli Bheemacharya", tag:"huli", rel:"Huli family, Harithasa gothra",
+  bio:["Hereditary scholars of the Mutt; taught the pontiffs the Shastras."], src:"Suvratheendra entry",
+  kids:[{
+    nm:"Huli Hanumanthacharya", tag:"huli", rel:"Son of Bheemacharya; teacher of the pontiffs",
+    bio:["Taught Vedantha to Sukrutheendra and Susheelendra.",
+         "Brother of Gangabai (so maternal uncle of Suyameendra)."],
+    src:"Suvratheendra / Suyameendra entries",
+    kids:[{
+      nm:"Huli Krishnacharya", tag:"huli", mukhya:"Suvratheendratheertha", seat:"1926–1933",
+      rel:"Eldest son of Hanumanthacharya; Dewan of the Mutt before sanyasa",
+      bio:["Studied Navya-Nyaya at Tirupati; ran the Mutt's administration.",
+           "Married-in links: his sister Lakshmibai → Sujnanendracharya; his daughter Padmavathibai → Raja Rajagopalacharya.",
+           "Because he is Harithasa gothra, he is the one seat-holder in this stretch who is NOT Beegamudre blood."],
+      src:"Suvratheendra entry"}]
+  }]
+}];
+
+/* ---- pontiffs from other gothras / unstated lineage ---- */
+const OTHERS=[
+  {nm:"Muddukrishnacharya", tag:"other", mukhya:"Subodhendratheertha", seat:"1799–1835",
+   rel:"'A renowned disciple of the Mutt' — gothra/family not stated",
+   bio:["Named successor by Bhuvanendra; toured widely; honoured by Mummadi Krishnaraja Wodeyar of Mysore.",
+        "The book does not say he was Beegamudre, so he is shown separately."],
+   src:"Subodhendra entry", note:"Lineage not given in the text"},
+  {nm:"Ganeshacharya", tag:"other", mukhya:"Sudharmendratheertha", seat:"1861–1872",
+   rel:"Bharadwaja gothra — a disciple, not family",
+   bio:["Famous grammarian; said to have an amsha of Durvasa; cured a devotee of leprosy.",
+        "Brindavana at Mantralaya."], src:"Sudharmendra entry"},
+  {nm:"Guruvenkatacharya", tag:"other", mukhya:"Suvidyendratheertha", seat:"2002–",
+   rel:"Bharadwaja gothra — a disciple, not family",
+   bio:["Great scholar; named successor by Sushameendra at Udupi in 2002.",
+        "Relinquished the seat in 2004 after a car accident, out of respect for the sanctity of the position."],
+   src:"Suvidyendra entry"},
+  {nm:"Susheelendracharya", tag:"blood", mukhya:"Suyatheendratheertha", seat:"2006–",
+   rel:"Beegamudre / Gouthama gothra — but a branch the book does not connect to a named ancestor",
+   bio:["Son of Ananthacharya & Yamunabai of Pete Alur (Gadag); B.Sc, B.Ed, studied Nyaya Sudha at the Mutt.",
+        "Named successor by Sushameendra in 2006. He IS Beegamudre family, just from a separate branch."],
+   src:"Suyatheendra entry", note:"Beegamudre, but link to the main tree not stated"}
+];
+
+/* ---- render ---- */
+const PNO = {
+  "Sri Raghavendra Swami":32,"Yogeendratheertha":33,"Sooreendratheertha":34,
+  "Sumatheendratheertha":35,"Upendratheertha":36,"Vadeendratheertha":37,
+  "Vasudhendratheertha":38,"Varadendratheertha":39,"Dheerendratheertha":40,
+  "Bhuvanendratheertha":41,"Subodhendratheertha":42,"Sujanendratheertha":43,
+  "Sujnanendratheertha":44,"Sudharmendratheertha":45,"Sugunendratheertha":46,
+  "Suprajnendratheertha":47,"Sukrutheendratheertha":48,"Susheelendratheertha":49,
+  "Suvratheendratheertha":50,"Suyameendratheertha":51,"Sujayeendratheertha":52,
+  "Sushameendratheertha":53,"Suyatheendratheertha":54
+};
+function ord(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function card(n){
+  const t=n.tag||"blood";
+  const pno = n.mukhya ? PNO[n.mukhya] : null;
+  const pbadge = pno ? `<span class="pno" title="place in the Guru Parampara (srsmatha.org)">#${pno}</span>` : "";
+  const seat = n.seat? `<span class="seatbadge">${n.seat}</span>`:"";
+  const mk = n.mukhya? `<span class="mukhya">${n.mukhya}</span>`:"";
+  const caret = (n.kids&&n.kids.length)||n.bio||t==="gap" ? `<span class="caret">▸</span>`:"";
+  let det="";
+  if(t!=="gap"){
+    det=`<div class="detail">`;
+    if(n.rel) det+=`<div><b>Relation:</b> ${n.rel}</div>`;
+    if(pno) det+=`<div><b>Guru Parampara:</b> #${pno} from Sri Hamsa &middot; the ${ord(pno-15)} pontiff of the Mutt counting from Madhwacharya</div>`;
+    else if(n.seat) det+=`<div class="warn">Held the seat but is NOT in the official Guru Parampara list (relinquished the position).</div>`;
+    if(n.bio){det+="<ul>"+n.bio.map(b=>`<li>${b}</li>`).join("")+"</ul>";}
+    if(n.note) det+=`<div class="warn">⚠ ${n.note}</div>`;
+    if(n.src) det+=`<div class="src">Source: ${n.src}${pno?" &middot; Parampara # from srsmatha.org":""}</div>`;
+    det+=`</div>`;
+  } else {
+    det=`<div class="detail"><div class="warn">${n.rel||""}</div></div>`;
+  }
+  return `<div class="card ${t}">
+      <div class="row1"><span class="nm">${n.nm}</span>${mk}${pbadge}${seat}${caret}</div>
+      ${det}
+    </div>`;
+}
+function render(nodes){
+  return `<ul class="tree-ul">`+nodes.map(n=>{
+    const hasKids = n.kids&&n.kids.length;
+    const kids = hasKids ? `<ul>${render(n.kids).replace(/^<ul class="tree-ul">|<\/ul>$/g,"")}</ul>`:"";
+    const tog = hasKids
+      ? `<span class="toggle" title="expand / collapse this level">\u2212</span>`
+      : `<span class="toggle leaf"></span>`;
+    return `<li class="node"><div class="hdr">${tog}${card(n)}</div>${kids}</li>`;
+  }).join("")+`</ul>`;
+}
+function mount(id, data){
+  const ul=document.getElementById(id);
+  ul.innerHTML = render(data).replace(/^<ul class="tree-ul">|<\/ul>$/g,"");
+}
+mount("tree", TREE); mount("huli", HULI); mount("others", OTHERS);
+
+/* +/- toggles the child level; clicking the card body toggles its detail */
+const MINUS="\u2212";
+document.addEventListener("click",e=>{
+  const tg=e.target.closest(".toggle");
+  if(tg){
+    if(tg.classList.contains("leaf")) return;
+    const li=tg.closest("li.node");
+    const now=li.classList.toggle("collapsed");
+    tg.textContent = now ? "+" : MINUS;
+    return;
+  }
+  const c=e.target.closest(".card"); if(!c) return;
+  if(c.classList.contains("gap") && !c.querySelector(".detail .warn")) return;
+  c.closest("li.node").classList.toggle("open");
+});
+function setAllLevels(collapsed){
+  document.querySelectorAll("li.node").forEach(l=>{
+    if(!l.querySelector(":scope > ul")) return;   /* only nodes that have children */
+    l.classList.toggle("collapsed", collapsed);
+  });
+  document.querySelectorAll(".toggle:not(.leaf)").forEach(t=>t.textContent = collapsed ? "+" : MINUS);
+}
+document.getElementById("expandAll").onclick=()=>setAllLevels(false);
+document.getElementById("collapseAll").onclick=()=>setAllLevels(true);
+</script>
+</body>
+</html>
